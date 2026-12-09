@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 5s  # aggressive for a demo/portfolio project; a real
+                        # prod system would typically use 15-30s to reduce
+                        # storage/cardinality cost.
+
+scrape_configs:
+  - job_name: "opsguardian-api"
+    static_configs:
+      # "api" resolves via Docker's internal DNS to the api service --
+      # this only works because both containers are on the same
+      # docker-compose network. See docker-compose.yml.
+      - targets: ["api:8000"]

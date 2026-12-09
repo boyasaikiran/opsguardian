@@ -1,0 +1,16 @@
+[run]
+source = app
+omit =
+    app/__init__.py
+
+[report]
+# Exclude the two Postgres-dialect branches in db/models.py (lines 36, 42)
+# from the coverage requirement. The test suite runs against SQLite for
+# speed; these branches only execute when engine.dialect.name ==
+# "postgresql", which SQLite tests can never trigger. This is a
+# deliberate, documented gap -- not an oversight -- and it's exactly why
+# a real CI pipeline should ALSO run the test suite (or at least the
+# Alembic migration) against a throwaway Postgres container, e.g. via
+# testcontainers, to close this specific class of blind spot.
+exclude_also =
+    if engine.dialect.name == "postgresql":

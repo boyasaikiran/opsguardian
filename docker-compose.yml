@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: opsguardian
+      POSTGRES_PASSWORD: opsguardian_dev_password
+      POSTGRES_DB: opsguardian
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Published to host ONLY for local debugging convenience (e.g.
+      # connecting with a GUI client). A real production Postgres would
+      # NOT publish this port -- only the api service needs to reach it,
+      # over the internal Docker network.
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsguardian"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - opsguardian-net
+
+  api:
+    build: .
+    restart: unless-stopped  # required for the Phase 6 "service crash"
+                              # scenario to actually demonstrate recovery
+    environment:
+      DATABASE_URL: postgresql://opsguardian:opsguardian_dev_password@db:5432/opsguardian
+      LOG_LEVEL: INFO
+      ENVIRONMENT: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - opsguardian-net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    networks:
+      - opsguardian-net
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin  # change on first login; dev only
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - db
+    networks:
+      - opsguardian-net
+
+volumes:
+  pgdata:
+  grafana-data:
+
+networks:
+  opsguardian-net:
+    driver: bridge

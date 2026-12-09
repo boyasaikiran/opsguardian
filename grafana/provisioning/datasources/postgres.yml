@@ -1,0 +1,26 @@
+# Grafana's built-in Postgres datasource -- no plugin needed.
+#
+# Why a second datasource at all, when Prometheus is already wired up:
+# Prometheus only knows about the CURRENT state of gauges/counters since
+# the process started (or its retention window). MTTR, severity history,
+# and "every recovery action ever taken" are durable historical facts
+# that live in Postgres (see Phase 3 schema). A dashboard is allowed to
+# mix datasources -- each panel picks whichever one actually has the
+# answer.
+apiVersion: 1
+
+datasources:
+  - name: Postgres
+    uid: postgres
+    type: postgres
+    access: proxy
+    url: db:5432
+    database: opsguardian
+    user: opsguardian
+    editable: true
+    secureJsonData:
+      password: opsguardian_dev_password
+    jsonData:
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false

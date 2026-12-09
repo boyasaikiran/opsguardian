@@ -1,0 +1,13 @@
+# Auto-provisions the Prometheus datasource on Grafana startup so you
+# don't have to click through the UI every time you tear down/rebuild
+# the stack. Dashboard JSON panels themselves are built in Phase 5.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
