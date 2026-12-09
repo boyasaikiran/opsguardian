@@ -54,7 +54,7 @@ between "a failure happens" and "a real incident record exists for it."
 ## Quick Start
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/boyasaikiran/opsguardian
 cd opsguardian
 chmod +x scripts/*.sh
 ./scripts/start.sh
